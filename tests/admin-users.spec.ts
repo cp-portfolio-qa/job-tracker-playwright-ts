@@ -1,23 +1,16 @@
 import { test, expect } from '@playwright/test'
-
-const adminUsername = process.env.ADMIN_USERNAME ?? '';
-const adminPassword = process.env.ADMIN_PASSWORD ?? '';
+import { signInAsAdmin } from '../helpers/auth';
 
 test.describe('Admin User Management', () => {
+    test.beforeEach(async ({ page }) => {
+        await signInAsAdmin(page);
+    });
 
     test('should allow and admin to create a new user and see it in the All users table', async ({ page }) => {
         // Generate unique test data to avoid duplicate user errors on repeated runs.
         const timestamp = Date.now();
         const newUsername = `qa.user.${timestamp}`;
         const newEmail = `qa.user.${timestamp}@example.com`;
-
-        // 1. Sign in as Admin (intentionnaly duplicated for now - we will refactor this later)
-        await page.goto('/');
-        await page.getByPlaceholder('Enter your username').fill(adminUsername);
-        await page.getByPlaceholder('Enter your password').fill(adminPassword);
-        await page.getByRole('button', { name: 'Sign In' }).click();
-
-        await expect(page.getByRole('heading', { name: 'User Management' })).toBeVisible();
 
         // 2. Fill out the Create User form
         await page.getByPlaceholder('e.g. jane.doe', { exact: true }).fill(newUsername);
@@ -42,12 +35,6 @@ test.describe('Admin User Management', () => {
         const timestamp = Date.now();
         const invalidUsername = `qa.shortpass.${timestamp}`;
         const invalidEmail = `qa.shortpass.${timestamp}@example.com`;
-
-        // 1.  Sing in as Admin (intentionally duplicated for now)
-        await page.goto('/');
-        await page.getByPlaceholder('Enter your username').fill(adminUsername);
-        await page.getByPlaceholder('Enter your password').fill(adminPassword);
-        await page.getByRole('button', { name: 'Sign In' }).click();
 
         await expect(page.getByRole('heading', { name: 'User Management' })).toBeVisible();
 
