@@ -14,3 +14,11 @@ export async function signInAsAdmin(page: Page): Promise<void> {
     await singIn(page, adminUsername, adminPassword);
     await expect(page.getByRole('heading', { name: 'User Management' })).toBeVisible();
 }
+
+export async function signInAsUser(page: Page): Promise<void> {
+    const userUsername = process.env.USER_USERNAME ?? '';
+    const userPassword = process.env.USER_PASSWORD ?? '';
+
+    await singIn(page, userUsername, userPassword);
+    await expect(page.getByRole('heading', { name: 'Applications' })).toBeVisible();
+}
