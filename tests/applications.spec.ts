@@ -52,4 +52,37 @@ test.describe('Applications Board', () => {
 
     });
 
+    test('should switch to List view, search and application, and update its status', async ({ page }) => {
+        const timestamp = Date.now();
+        const jobTitle = `QA Edit Test ${timestamp}`;
+
+        // 1.  Create a dedicated application to keep the test isolated
+        await page.getByRole('button', { name: 'New Application' }).click();
+        await page.getByPlaceholder('e.g. Senior Backend Engineer').fill(jobTitle);
+        await page.getByLabel('Company', { exact: true }).selectOption({ index: 1 });
+        await page.getByLabel('Status').selectOption('Applied');
+        await page.getByRole('button', { name: 'Create Application' }).click();
+        await expect(page.getByRole('heading', { name: 'New Application' })).toBeHidden();
+
+        // 2. Switch to List view and search for the application
+        await page.getByRole('button', { name: 'List', exact: true }).click();
+        await page.getByPlaceholder('Search job title or company').fill(jobTitle);
+
+        const appRow = page.getByRole('row', { name: jobTitle });
+        await expect(appRow).toBeVisible();
+        await expect(appRow).toContainText('Applied');
+
+        // 3. Open View / Edit for that specific row and update status to Interview
+        await appRow.getByRole('button', { name: 'View / Edit' }).click();
+        await expect(page.getByRole('heading', { name: 'Application Details' })).toBeVisible();
+
+        await page.getByLabel('Status', { exact: true }).selectOption('Interview');
+        await page.getByRole('button', { name: 'Save Changes' }).click();
+
+        // 4. Verify the modal closed and the row displays the updated status
+        await expect(page.getByRole('heading', { name: 'Application Details' })).toBeHidden();
+        await expect(appRow).toContainText('Interview');
+
+    });
+
 });
