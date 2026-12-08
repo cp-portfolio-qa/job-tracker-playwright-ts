@@ -85,4 +85,36 @@ test.describe('Applications Board', () => {
 
     });
 
+    test('should delete an application from List view after confirming the dialog', async ({ page }) => {
+        const timestamp = Date.now();
+        const jobTitle = `QA Delete Test ${timestamp}`;
+
+        // 1. Create a dedicated application to delete
+        await page.getByRole('button', { name: 'New Application' }).click();
+        await page.getByPlaceholder('e.g. Senior Backend Engineer').fill(jobTitle);
+        await page.getByLabel('Company', { exact: true }).selectOption({ index: 1 });
+        await page.getByLabel('Status').selectOption('Saved');
+        await page.getByRole('button', { name: 'Create Application' }).click();
+        await expect(page.getByRole('heading', { name: 'New Application' })).toBeHidden();
+
+        // 2. Switch lo List view and locate the application row
+        await page.getByRole('button', { name: 'List', exact: true }).click();
+        await page.getByPlaceholder('Search job title or company').fill(jobTitle);
+
+        const appRow = page.getByRole('row', { name: jobTitle });
+        await expect(appRow).toBeVisible();
+
+        // 3.  Register the native dialog handler BEFORE clicking Delete
+        page.on('dialog', async dialog => {
+            expect(dialog.message()).toContain(`Delete application "${jobTitle}"? This will also delete its stages and contacts.`);
+            await dialog.accept();
+        });
+
+        await appRow.getByRole('button', { name: 'Delete', exact: true }).click();
+
+        // 4. Verify the application row is removed from the table
+        await expect(appRow).toBeHidden();
+
+    });
+
 });
