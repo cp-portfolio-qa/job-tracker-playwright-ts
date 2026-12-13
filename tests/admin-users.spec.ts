@@ -1,5 +1,8 @@
 import { test, expect } from '../fixtures/baseFixtures';
 
+// Override default user session with the pre-authenticated administrator state
+test.use({ storageState: '.auth/admin.json' });
+
 test.describe('Admin User Management', () => {
     test('should allow an admin to create a new user and see it in the All Users table', async ({ adminUsersPage }) => {
         const timestamp = Date.now();

@@ -1,5 +1,4 @@
 import { test as base, expect } from '@playwright/test';
-import { signInAsAdmin, signInAsUser } from '../helpers/auth';
 import { LoginPage } from '../pages/LoginPage';
 import { ApplicationsPage } from '../pages/ApplicationsPage';
 import { SettingsPage } from '../pages/SettingsPage';
@@ -17,40 +16,42 @@ type PageFixtures = {
 
 // Extend Playwright's base test with our custom dependency-injected Page Objects
 export const test = base.extend<PageFixtures>({
-    // Navigate to the login screen and provide a ready-to-use LoginPage instance
+    // Navigate to the login screen (used with empty storageState in login.spec.ts)
     loginPage: async ({ page }, use) => {
         const loginPage = new LoginPage(page);
         await loginPage.goto();
         await use(loginPage);
     },
 
-    // Authenticate as a standard user and provide an ApplicationsPage instance
+    // Open the workspace using the pre-authenticated standard user storageState
     applicationsPage: async ({ page }, use) => {
-        await signInAsUser(page);
+        await page.goto('/');
         const applicationsPage = new ApplicationsPage(page);
+        await expect(applicationsPage.pageHeading).toBeVisible();
         await use(applicationsPage);
     },
 
-    // Authenticate as a standard user, navigate to Companies Catalog, and provide SettingsPage
+    // Open the workspace using user storageState and navigate to Companies Catalog
     settingsPage: async ({ page }, use) => {
-        await signInAsUser(page);
+        await page.goto('/');
         const settingsPage = new SettingsPage(page);
         await settingsPage.gotoCompaniesCatalog();
         await use(settingsPage);
     },
 
-    // Authenticate as a standard user, navigate to Statistics, and provide StatisticsPage
+    // Open the workspace using user storageState and navigate to Statistics
     statisticsPage: async ({ page }, use) => {
-        await signInAsUser(page);
+        await page.goto('/');
         const statisticsPage = new StatisticsPage(page);
         await statisticsPage.goto();
         await use(statisticsPage);
     },
 
-    // Authenticate as an administrator and provide an AdminUsersPage instance
+    // Open the Admin dashboard using the pre-authenticated administrator storageState
     adminUsersPage: async ({ page }, use) => {
-        await signInAsAdmin(page);
+        await page.goto('/');
         const adminUsersPage = new AdminUsersPage(page);
+        await expect(adminUsersPage.pageHeading).toBeVisible();
         await use(adminUsersPage);
     },
 });

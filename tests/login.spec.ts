@@ -1,5 +1,8 @@
 import { test, expect } from '../fixtures/baseFixtures';
 
+// Reset storageState so login tests always start unauthenticated
+test.use({ storageState: { cookies: [], origins: [] } });
+
 const adminUsername = process.env.ADMIN_USERNAME ?? '';
 const adminPassword = process.env.ADMIN_PASSWORD ?? '';
 
