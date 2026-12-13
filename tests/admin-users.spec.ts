@@ -1,16 +1,7 @@
-import { test, expect } from '@playwright/test';
-import { signInAsAdmin } from '../helpers/auth';
-import { AdminUsersPage } from '../pages/AdminUsersPage';
+import { test, expect } from '../fixtures/baseFixtures';
 
 test.describe('Admin User Management', () => {
-    let adminUsersPage: AdminUsersPage;
-
-    test.beforeEach(async ({ page }) => {
-        await signInAsAdmin(page);
-        adminUsersPage = new AdminUsersPage(page);
-    });
-
-    test('should allow an admin to create a new user and see it in the All Users table', async () => {
+    test('should allow an admin to create a new user and see it in the All Users table', async ({ adminUsersPage }) => {
         const timestamp = Date.now();
         const newUsername = `qa.user.${timestamp}`;
         const newEmail = `qa.user.${timestamp}@example.com`;
@@ -31,7 +22,7 @@ test.describe('Admin User Management', () => {
         await expect(userRow).toContainText(newEmail);
     });
 
-    test('should not create a user when the temporary password is shorter than 8 characters', async () => {
+    test('should not create a user when the temporary password is shorter than 8 characters', async ({ adminUsersPage }) => {
         const timestamp = Date.now();
         const invalidUsername = `qa.shortpass.${timestamp}`;
         const invalidEmail = `qa.shortpass.${timestamp}@example.com`;

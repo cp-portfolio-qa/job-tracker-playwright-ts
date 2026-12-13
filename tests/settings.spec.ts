@@ -1,17 +1,7 @@
-import { test, expect } from '@playwright/test';
-import { signInAsUser } from '../helpers/auth';
-import { SettingsPage } from '../pages/SettingsPage';
+import { test, expect } from '../fixtures/baseFixtures';
 
 test.describe('Settings - Companies Catalog', () => {
-    let settingsPage: SettingsPage;
-
-    test.beforeEach(async ({ page }) => {
-        await signInAsUser(page);
-        settingsPage = new SettingsPage(page);
-        await settingsPage.gotoCompaniesCatalog();
-    });
-
-    test('should allow a user to add a new company and see it in the catalog', async () => {
+    test('should allow a user to add a new company and see it in the catalog', async ({ settingsPage }) => {
         const companyName = `QA Corp ${Date.now()}`;
 
         await settingsPage.addCompany({
@@ -28,7 +18,7 @@ test.describe('Settings - Companies Catalog', () => {
         await expect(companyRow).toContainText('Montreal, QC');
     });
 
-    test('should filter companies by name', async () => {
+    test('should filter companies by name', async ({ settingsPage }) => {
         const companyName = `FilterTech ${Date.now()}`;
 
         await settingsPage.addCompany({

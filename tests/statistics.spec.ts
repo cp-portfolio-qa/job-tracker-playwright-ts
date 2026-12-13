@@ -1,17 +1,7 @@
-import { test, expect } from '@playwright/test';
-import { signInAsUser } from '../helpers/auth';
-import { StatisticsPage } from '../pages/StatisticsPage';
+import { test, expect } from '../fixtures/baseFixtures';
 
 test.describe('Statistics & Analytics Dashboard', () => {
-    let statisticsPage: StatisticsPage;
-
-    test.beforeEach(async ({ page }) => {
-        await signInAsUser(page);
-        statisticsPage = new StatisticsPage(page);
-        await statisticsPage.goto();
-    });
-
-    test('should display KPI summary cards, analytics sections, and switch time filters', async () => {
+    test('should display KPI summary cards, analytics sections, and switch time filters', async ({ statisticsPage }) => {
         // 1. Verify the 4 main KPI summary cards
         await expect(statisticsPage.totalApplicationsCard).toBeVisible();
         await expect(statisticsPage.activeProcessesCard).toBeVisible();
@@ -36,7 +26,7 @@ test.describe('Statistics & Analytics Dashboard', () => {
         await expect(statisticsPage.totalApplicationsCard).toBeVisible();
     });
 
-    test('should download a CSV report when clicking Export CSV', async () => {
+    test('should download a CSV report when clicking Export CSV', async ({ statisticsPage }) => {
         const download = await statisticsPage.exportCsv();
         expect(download.suggestedFilename()).toMatch(/\.csv$/i);
     });

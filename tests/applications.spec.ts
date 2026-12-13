@@ -1,6 +1,4 @@
-import { test, expect } from '@playwright/test';
-import { signInAsUser } from '../helpers/auth';
-import { ApplicationsPage } from '../pages/ApplicationsPage';
+import { test, expect } from '../fixtures/baseFixtures';
 
 const KANBAN_STAGES = [
     'Saved',
@@ -14,15 +12,7 @@ const KANBAN_STAGES = [
 ];
 
 test.describe('Applications Board', () => {
-    let applicationsPage: ApplicationsPage;
-
-    // Authenticate and initialize the ApplicationsPage POM before each test
-    test.beforeEach(async ({ page }) => {
-        await signInAsUser(page);
-        applicationsPage = new ApplicationsPage(page);
-    });
-
-    test('should display the Applications workspace and all Kanban recruitment stages', async () => {
+    test('should display the Applications workspace and all Kanban recruitment stages', async ({ applicationsPage }) => {
         await expect(applicationsPage.pageHeading).toBeVisible();
         await expect(applicationsPage.newApplicationButton).toBeVisible();
 
@@ -31,7 +21,7 @@ test.describe('Applications Board', () => {
         }
     });
 
-    test('should allow a user to create a new job application and see it on the board', async () => {
+    test('should allow a user to create a new job application and see it on the board', async ({ applicationsPage }) => {
         const jobTitle = `QA Automation Engineer ${Date.now()}`;
 
         await applicationsPage.createApplication({
@@ -51,7 +41,7 @@ test.describe('Applications Board', () => {
         await expect(applicationsPage.getApplicationCard(jobTitle)).toBeVisible();
     });
 
-    test('should switch to List view, search an application, and update its status', async () => {
+    test('should switch to List view, search an application, and update its status', async ({ applicationsPage }) => {
         const jobTitle = `QA Edit Test ${Date.now()}`;
 
         // 1. Create an isolated application
@@ -73,7 +63,7 @@ test.describe('Applications Board', () => {
         await expect(appRow).toContainText('Interview');
     });
 
-    test('should delete an application from List view after confirming the dialog', async () => {
+    test('should delete an application from List view after confirming the dialog', async ({ applicationsPage }) => {
         const jobTitle = `QA Delete Test ${Date.now()}`;
 
         // 1. Create an isolated application to delete
