@@ -51,11 +51,12 @@ export class SettingsPage {
         return this.page.getByRole('row', { name: companyName });
     }
 
-    // Navigate to Settings -> Companies Catalog
+    // Navigate to Settings -> Companies Catalog and wait for the form to be ready
     async gotoCompaniesCatalog(): Promise<void> {
         await this.settingsNavButton.click();
         await this.companiesCatalogTab.click();
         await expect(this.companiesCatalogHeading).toBeVisible();
+        await expect(this.companyNameInput).toBeVisible();
     }
 
     // Fill provided company details and submit the catalog form
@@ -74,6 +75,12 @@ export class SettingsPage {
         if (data.notes) {
             await this.notesInput.fill(data.notes);
         }
+
+        // Guard against an initial React re-render clearing the first controlled input
+        if ((await this.companyNameInput.inputValue()) !== data.name) {
+            await this.companyNameInput.fill(data.name);
+        }
+        await expect(this.companyNameInput).toHaveValue(data.name);
 
         await this.addCompanyButton.click();
     }

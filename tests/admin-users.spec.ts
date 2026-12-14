@@ -1,51 +1,34 @@
 import { test, expect } from '../fixtures/baseFixtures';
+import { buildUserData } from '../utils/testDataFactory';
 
 // Override default user session with the pre-authenticated administrator state
 test.use({ storageState: '.auth/admin.json' });
 
 test.describe('Admin User Management', () => {
     test('should allow an admin to create a new user and see it in the All Users table', async ({ adminUsersPage }) => {
-        const timestamp = Date.now();
-        const newUsername = `qa.user.${timestamp}`;
-        const newEmail = `qa.user.${timestamp}@example.com`;
+        const userData = buildUserData();
 
-        await adminUsersPage.createUser({
-            username: newUsername,
-            password: 'TempPass123!',
-            role: 'User',
-            gender: 'Not specified',
-            firstName: 'QA',
-            email: newEmail,
-            phone: '+1 555-0199',
-        });
+        await adminUsersPage.createUser(userData);
 
         // Verify the new user appears in the All Users table
-        const userRow = adminUsersPage.getUserRow(newUsername);
+        const userRow = adminUsersPage.getUserRow(userData.username);
         await expect(userRow).toBeVisible();
-        await expect(userRow).toContainText(newEmail);
+        await expect(userRow).toContainText(userData.email);
     });
 
     test('should not create a user when the temporary password is shorter than 8 characters', async ({ adminUsersPage }) => {
-        const timestamp = Date.now();
-        const invalidUsername = `qa.shortpass.${timestamp}`;
-        const invalidEmail = `qa.shortpass.${timestamp}@example.com`;
+        // Boundary value test: 7-character password (minimum required is 8)
+        const invalidUserData = buildUserData({
+            password: 'Pass12!',
+            lastName: 'Negative',
+        });
 
         await expect(adminUsersPage.pageHeading).toBeVisible();
 
-        // Boundary value test: 7-character password (minimum required is 8)
-        await adminUsersPage.createUser({
-            username: invalidUsername,
-            password: 'Pass12!',
-            role: 'User',
-            gender: 'Not specified',
-            firstName: 'QA',
-            lastName: 'Negative',
-            email: invalidEmail,
-            phone: '+1 555-0199',
-        });
+        await adminUsersPage.createUser(invalidUserData);
 
         // Verify validation message appears and user was not added to the table
         await expect(adminUsersPage.shortPasswordError).toBeVisible();
-        await expect(adminUsersPage.getUserRow(invalidUsername)).toBeHidden();
+        await expect(adminUsersPage.getUserRow(invalidUserData.username)).toBeHidden();
     });
 });

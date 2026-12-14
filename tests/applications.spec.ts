@@ -1,4 +1,5 @@
 import { test, expect } from '../fixtures/baseFixtures';
+import { buildApplicationData } from '../utils/testDataFactory';
 
 const KANBAN_STAGES = [
     'Saved',
@@ -22,65 +23,49 @@ test.describe('Applications Board', () => {
     });
 
     test('should allow a user to create a new job application and see it on the board', async ({ applicationsPage }) => {
-        const jobTitle = `QA Automation Engineer ${Date.now()}`;
+        const applicationData = buildApplicationData();
 
-        await applicationsPage.createApplication({
-            jobTitle,
-            companyIndex: 1,
-            status: 'Applied',
-            location: 'Longueuil, QC',
-            salary: '$85k – $95k',
-            score: '9',
-            appliedDate: '2026-12-07',
-            jobUrl: 'https://example.com/jobs/qa-playwright',
-            notes: 'Created via Playwright E2E test',
-        });
+        await applicationsPage.createApplication(applicationData);
 
         // Verify feedback toast and card visibility on the Kanban board
-        await expect(applicationsPage.getCreatedNotification(jobTitle)).toBeVisible();
-        await expect(applicationsPage.getApplicationCard(jobTitle)).toBeVisible();
+        await expect(applicationsPage.getCreatedNotification(applicationData.jobTitle)).toBeVisible();
+        await expect(applicationsPage.getApplicationCard(applicationData.jobTitle)).toBeVisible();
     });
 
     test('should switch to List view, search an application, and update its status', async ({ applicationsPage }) => {
-        const jobTitle = `QA Edit Test ${Date.now()}`;
+        const applicationData = buildApplicationData({ status: 'Applied' });
 
         // 1. Create an isolated application
-        await applicationsPage.createApplication({
-            jobTitle,
-            status: 'Applied',
-        });
+        await applicationsPage.createApplication(applicationData);
 
         // 2. Switch to List view and locate the application row
         await applicationsPage.switchToListView();
-        await applicationsPage.searchApplication(jobTitle);
+        await applicationsPage.searchApplication(applicationData.jobTitle);
 
-        const appRow = applicationsPage.getApplicationRow(jobTitle);
+        const appRow = applicationsPage.getApplicationRow(applicationData.jobTitle);
         await expect(appRow).toBeVisible();
         await expect(appRow).toContainText('Applied');
 
         // 3. Edit status to Interview and verify the updated row
-        await applicationsPage.updateApplicationStatus(jobTitle, 'Interview');
+        await applicationsPage.updateApplicationStatus(applicationData.jobTitle, 'Interview');
         await expect(appRow).toContainText('Interview');
     });
 
     test('should delete an application from List view after confirming the dialog', async ({ applicationsPage }) => {
-        const jobTitle = `QA Delete Test ${Date.now()}`;
+        const applicationData = buildApplicationData({ status: 'Saved' });
 
         // 1. Create an isolated application to delete
-        await applicationsPage.createApplication({
-            jobTitle,
-            status: 'Saved',
-        });
+        await applicationsPage.createApplication(applicationData);
 
         // 2. Switch to List view and verify the row exists
         await applicationsPage.switchToListView();
-        await applicationsPage.searchApplication(jobTitle);
+        await applicationsPage.searchApplication(applicationData.jobTitle);
 
-        const appRow = applicationsPage.getApplicationRow(jobTitle);
+        const appRow = applicationsPage.getApplicationRow(applicationData.jobTitle);
         await expect(appRow).toBeVisible();
 
         // 3. Confirm native dialog and verify row removal
-        await applicationsPage.deleteApplication(jobTitle);
+        await applicationsPage.deleteApplication(applicationData.jobTitle);
         await expect(appRow).toBeHidden();
     });
 });
