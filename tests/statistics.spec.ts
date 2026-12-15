@@ -1,7 +1,7 @@
 import { test, expect } from '../fixtures/baseFixtures';
 
-test.describe('Statistics & Analytics Dashboard', () => {
-    test('should display KPI summary cards, analytics sections, and switch time filters', async ({ statisticsPage }) => {
+test.describe('Statistics & Analytics Dashboard', { tag: '@regression' }, () => {
+    test('should display KPI summary cards, analytics sections, and switch time filters', { tag: '@smoke' }, async ({ statisticsPage }) => {
         // 1. Verify the 4 main KPI summary cards
         await expect(statisticsPage.totalApplicationsCard).toBeVisible();
         await expect(statisticsPage.activeProcessesCard).toBeVisible();

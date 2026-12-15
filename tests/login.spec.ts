@@ -6,8 +6,8 @@ test.use({ storageState: { cookies: [], origins: [] } });
 const adminUsername = process.env.ADMIN_USERNAME ?? '';
 const adminPassword = process.env.ADMIN_PASSWORD ?? '';
 
-test.describe('Authentication', () => {
-    test('should allow a user to sign in with valid credentials', async ({ page, loginPage }) => {
+test.describe('Authentication', { tag: '@regression' }, () => {
+    test('should allow a user to sign in with valid credentials', { tag: '@smoke' }, async ({ page, loginPage }) => {
         await loginPage.signIn(adminUsername, adminPassword);
 
         // Verify the user leaves the sign-in screen and accesses the dashboard

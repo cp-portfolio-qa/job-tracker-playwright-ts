@@ -12,7 +12,7 @@ const KANBAN_STAGES = [
     'Withdrawn',
 ];
 
-test.describe('Applications Board', () => {
+test.describe('Applications Board', { tag: '@regression' }, () => {
     test('should display the Applications workspace and all Kanban recruitment stages', async ({ applicationsPage }) => {
         await expect(applicationsPage.pageHeading).toBeVisible();
         await expect(applicationsPage.newApplicationButton).toBeVisible();
@@ -22,7 +22,7 @@ test.describe('Applications Board', () => {
         }
     });
 
-    test('should allow a user to create a new job application and see it on the board', async ({ applicationsPage }) => {
+    test('should allow a user to create a new job application and see it on the board', { tag: '@smoke' }, async ({ applicationsPage }) => {
         const applicationData = buildApplicationData();
 
         await applicationsPage.createApplication(applicationData);
