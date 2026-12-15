@@ -1,10 +1,26 @@
 {
   "name": "job-tracker-playwright-ts",
   "version": "1.0.0",
-  "description": "",
+  "description": "End-to-end test automation framework built with Playwright and TypeScript using POM, custom fixtures, storageState, and test data factories.",
   "main": "index.js",
-  "scripts": {},
-  "keywords": [],
+  "scripts": {
+    "test": "playwright test",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:regression": "playwright test --grep @regression",
+    "test:chromium": "playwright test --project=chromium",
+    "test:firefox": "playwright test --project=firefox",
+    "test:webkit": "playwright test --project=webkit",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed",
+    "report": "playwright show-report"
+  },
+  "keywords": [
+    "playwright",
+    "typescript",
+    "e2e-testing",
+    "qa-automation",
+    "page-object-model"
+  ],
   "author": "",
   "license": "ISC",
   "type": "commonjs",

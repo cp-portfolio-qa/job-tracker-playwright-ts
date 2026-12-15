@@ -4,8 +4,8 @@ import { buildUserData } from '../utils/testDataFactory';
 // Override default user session with the pre-authenticated administrator state
 test.use({ storageState: '.auth/admin.json' });
 
-test.describe('Admin User Management', () => {
-    test('should allow an admin to create a new user and see it in the All Users table', async ({ adminUsersPage }) => {
+test.describe('Admin User Management', { tag: '@regression' }, () => {
+    test('should allow an admin to create a new user and see it in the All Users table', { tag: '@smoke' }, async ({ adminUsersPage }) => {
         const userData = buildUserData();
 
         await adminUsersPage.createUser(userData);

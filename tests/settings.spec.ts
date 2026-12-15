@@ -1,8 +1,8 @@
 import { test, expect } from '../fixtures/baseFixtures';
 import { buildCompanyData } from '../utils/testDataFactory';
 
-test.describe('Settings - Companies Catalog', () => {
-    test('should allow a user to add a new company and see it in the catalog', async ({ settingsPage }) => {
+test.describe('Settings - Companies Catalog', { tag: '@regression' }, () => {
+    test('should allow a user to add a new company and see it in the catalog', { tag: '@smoke' }, async ({ settingsPage }) => {
         const companyData = buildCompanyData();
 
         await settingsPage.addCompany(companyData);
