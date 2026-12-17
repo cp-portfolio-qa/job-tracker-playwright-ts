@@ -4,6 +4,7 @@ import { ApplicationsPage } from '../pages/ApplicationsPage';
 import { SettingsPage } from '../pages/SettingsPage';
 import { StatisticsPage } from '../pages/StatisticsPage';
 import { AdminUsersPage } from '../pages/AdminUsersPage';
+import { TopbarPage } from '../pages/TopbarPage';
 
 // Define TypeScript types for all custom Page Object fixtures
 type PageFixtures = {
@@ -12,6 +13,7 @@ type PageFixtures = {
     settingsPage: SettingsPage;
     statisticsPage: StatisticsPage;
     adminUsersPage: AdminUsersPage;
+    topbarPage: TopbarPage;
 };
 
 // Extend Playwright's base test with our custom dependency-injected Page Objects
@@ -53,6 +55,12 @@ export const test = base.extend<PageFixtures>({
         const adminUsersPage = new AdminUsersPage(page);
         await expect(adminUsersPage.pageHeading).toBeVisible();
         await use(adminUsersPage);
+    },
+
+    // Shared topbar controls (language, theme, logout) bound to the current page without re-navigating
+    topbarPage: async ({ page }, use) => {
+        const topbarPage = new TopbarPage(page);
+        await use(topbarPage);
     },
 });
 
