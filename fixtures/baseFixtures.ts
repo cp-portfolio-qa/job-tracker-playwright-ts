@@ -5,6 +5,7 @@ import { SettingsPage } from '../pages/SettingsPage';
 import { StatisticsPage } from '../pages/StatisticsPage';
 import { AdminUsersPage } from '../pages/AdminUsersPage';
 import { TopbarPage } from '../pages/TopbarPage';
+import { ApplicationDocumentsPage } from '../pages/ApplicationDocumentsPage';
 
 // Define TypeScript types for all custom Page Object fixtures
 type PageFixtures = {
@@ -14,6 +15,7 @@ type PageFixtures = {
     statisticsPage: StatisticsPage;
     adminUsersPage: AdminUsersPage;
     topbarPage: TopbarPage;
+    applicationDocumentsPage: ApplicationDocumentsPage;
 };
 
 // Extend Playwright's base test with our custom dependency-injected Page Objects
@@ -61,6 +63,12 @@ export const test = base.extend<PageFixtures>({
     topbarPage: async ({ page }, use) => {
         const topbarPage = new TopbarPage(page);
         await use(topbarPage);
+    },
+
+    // Documents tab controls inside the Application Details modal
+    applicationDocumentsPage: async ({ page }, use) => {
+        const applicationDocumentsPage = new ApplicationDocumentsPage(page);
+        await use(applicationDocumentsPage);
     },
 });
 
