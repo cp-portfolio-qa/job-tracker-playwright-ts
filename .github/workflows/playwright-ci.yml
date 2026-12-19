@@ -1,0 +1,44 @@
+name: Playwright CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: TypeScript Check & Test Discovery
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check TypeScript types
+        run: npx tsc --noEmit
+
+      - name: Verify Playwright test discovery (all tests)
+        run: npx playwright test --list
+
+      - name: Verify @smoke suite discovery
+        run: npx playwright test --grep '@smoke' --list
+
+      - name: Verify @regression suite discovery
+        run: npx playwright test --grep '@regression' --list
