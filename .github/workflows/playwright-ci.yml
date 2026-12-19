@@ -20,10 +20,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: npm
@@ -32,13 +32,56 @@ jobs:
         run: npm ci
 
       - name: Check TypeScript types
+        id: tsc
         run: npx tsc --noEmit
 
       - name: Verify Playwright test discovery (all tests)
-        run: npx playwright test --list
+        run: |
+          mkdir -p ci-reports
+          npx playwright test --list | tee ci-reports/all-tests.txt
 
       - name: Verify @smoke suite discovery
-        run: npx playwright test --grep '@smoke' --list
+        run: |
+          mkdir -p ci-reports
+          npx playwright test --grep '@smoke' --list | tee ci-reports/smoke-tests.txt
 
       - name: Verify @regression suite discovery
-        run: npx playwright test --grep '@regression' --list
+        run: |
+          mkdir -p ci-reports
+          npx playwright test --grep '@regression' --list | tee ci-reports/regression-tests.txt
+
+      - name: Publish validation summary
+        if: always()
+        env:
+          TSC_OUTCOME: ${{ steps.tsc.outcome }}
+        run: |
+          NODE_VERSION=$(node -v 2>/dev/null || echo "unavailable")
+          {
+            echo "## Playwright CI Validation Summary"
+            echo ""
+            echo "- **Node.js:** ${NODE_VERSION}"
+            echo "- **Mode:** Validation-only (no live JobTracker backend in CI)"
+            echo ""
+            echo "| Check | Result |"
+            echo "| --- | --- |"
+            echo "| TypeScript (tsc --noEmit) | ${TSC_OUTCOME} |"
+            for pair in "All tests:ci-reports/all-tests.txt" "@smoke:ci-reports/smoke-tests.txt" "@regression:ci-reports/regression-tests.txt"; do
+              LABEL="${pair%%:*}"
+              FILE="${pair#*:}"
+              if [ -f "$FILE" ]; then
+                SUMMARY_LINE=$(grep -m1 'Total:' "$FILE" || echo "See step log")
+              else
+                SUMMARY_LINE="Not executed"
+              fi
+              echo "| ${LABEL} | ${SUMMARY_LINE} |"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload test discovery reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-discovery-reports
+          path: ci-reports/
+          retention-days: 7
+          if-no-files-found: warn
