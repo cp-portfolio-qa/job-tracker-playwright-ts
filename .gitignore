@@ -13,3 +13,6 @@ node_modules/
 # Playwright authentication state
 .auth/
 
+# Local CI discovery logs
+/ci-reports/
+
