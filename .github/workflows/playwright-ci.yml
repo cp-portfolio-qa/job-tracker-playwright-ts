@@ -65,7 +65,7 @@ jobs:
             echo "| Check | Result |"
             echo "| --- | --- |"
             echo "| TypeScript (tsc --noEmit) | ${TSC_OUTCOME} |"
-            for pair in "All tests:ci-reports/all-tests.txt" "@smoke:ci-reports/smoke-tests.txt" "@regression:ci-reports/regression-tests.txt"; do
+            for pair in "All tests:ci-reports/all-tests.txt" '`@smoke`:ci-reports/smoke-tests.txt' '`@regression`:ci-reports/regression-tests.txt'; do
               LABEL="${pair%%:*}"
               FILE="${pair#*:}"
               if [ -f "$FILE" ]; then

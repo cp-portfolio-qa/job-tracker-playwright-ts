@@ -21,8 +21,8 @@
     "qa-automation",
     "page-object-model"
   ],
-  "author": "",
-  "license": "ISC",
+  "author": "cp-portfolio-qa",
+  "license": "MIT",
   "type": "commonjs",
   "devDependencies": {
     "@playwright/test": "^1.65.2",
