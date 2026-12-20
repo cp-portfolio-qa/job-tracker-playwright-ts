@@ -4,7 +4,7 @@
 
 End-to-end (E2E) UI test automation framework built with **Playwright** and **TypeScript** for the **JobTracker** web application. It validates authentication, Kanban/List workflows, document attachments (links and in-memory file uploads), internationalization, theming, analytics exports, admin user management, and network fault handling across **Chromium**, **Firefox**, and **WebKit**.
 
-> **Note on the Target Application:** JobTracker is a private, local-first web application (not deployed to a public URL). Because GitHub Actions runners cannot reach `http://localhost:3000`, the CI pipeline runs in **validation-only mode** (strict dependency install, TypeScript type-checking, and Playwright test discovery with summary reports and artifacts). Full browser execution runs locally against a live JobTracker instance.
+> **Note on the Target Application:** JobTracker is a **local-first** web application published under proprietary, **All Rights Reserved** terms strictly for non-commercial portfolio review (demonstrating agentic engineering with Spec-Driven Development). Because it is not deployed to a public URL, GitHub Actions runners cannot reach `http://localhost:3000`, so this CI pipeline runs in **validation-only mode** (strict dependency install, TypeScript type-checking, and Playwright test discovery with summary reports and artifacts). Full browser execution runs locally against a JobTracker instance.
 
 ---
 
@@ -99,7 +99,7 @@ Latest verified suite discovery and cross-browser `@regression` run: **71 tests 
 ## Prerequisites
 
 - **Node.js 24+** and **npm**
-- A running local instance of **JobTracker** (defaults to `http://localhost:3000`) with valid standard user and administrator accounts
+- A running local instance of **JobTracker** (defaults to `http://localhost:3000`) configured with a standard user account and an administrator account
 
 ---
 
@@ -127,6 +127,8 @@ Latest verified suite discovery and cross-browser `@regression` run: **71 tests 
    - `ADMIN_PASSWORD`
    - `USER_USERNAME`
    - `USER_PASSWORD`
+
+   Local test account details and setup instructions for starting the backend belong in the **JobTracker** application repository rather than inside this framework's `.env.example`.
 
    > Never commit `.env` or `.auth/` — both are excluded by `.gitignore`.
 
@@ -171,10 +173,10 @@ The workflow in `.github/workflows/playwright-ci.yml` runs on pushes to `main`, 
 5. Publishes a Markdown **Job Summary** (`$GITHUB_STEP_SUMMARY`) with the Node version, TypeScript outcome, and discovery counts even if a prior step fails (`if: always()`).
 6. Uploads the discovery logs as the `playwright-discovery-reports` artifact (`actions/upload-artifact@v7`, retained for 7 days).
 
-Because the JobTracker backend is not publicly hosted, browser execution against a live server is intentionally out of scope for CI. If JobTracker is later deployed to a staging environment, this workflow can be extended with a live E2E job powered by GitHub Secrets and HTML report artifacts.
+Because the JobTracker backend is local-first and not deployed to a public URL, browser execution against a live server is intentionally out of scope for CI. If JobTracker is later deployed to a staging environment, this workflow can be extended with a live E2E job powered by GitHub Secrets and HTML report artifacts.
 
 ---
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+This Playwright test automation framework is licensed under the [MIT License](LICENSE). The **JobTracker** application itself is governed separately by its own proprietary (**All Rights Reserved**) license for non-commercial viewing only.
